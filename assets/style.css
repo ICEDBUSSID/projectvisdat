@@ -1,0 +1,428 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --ss-teal: #14B8A6;
+  --ss-indigo: #6366F1;
+  --ss-cyan: #06B6D4;
+  --ss-green: #22C55E;
+  --ss-amber: #F59E0B;
+  --ss-red: #EF4444;
+  --ss-gradient: linear-gradient(135deg, #14B8A6 0%, #6366F1 100%);
+  --ss-radius-lg: 18px;
+  --ss-radius-md: 12px;
+  --ss-shadow-soft: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --ss-shadow-hover: 0 14px 36px rgba(20, 184, 166, 0.14);
+}
+
+/* Tipografi global */
+html, body, [class*="css"], .stApp {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, .ss-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+/* Header Streamlit transparan agar menyatu dengan aurora */
+[data-testid="stHeader"] {
+  background: transparent !important;
+  backdrop-filter: blur(8px);
+}
+
+/* Latar Aurora Mesh + Tekstur Titik Halus (adaptif terang & gelap) */
+.stApp {
+  position: relative;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.15) 0%, transparent 44%),
+    radial-gradient(circle at 75% 86%, rgba(236, 72, 153, 0.07) 0%, transparent 40%),
+    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 140% 140%, 140% 140%, 140% 140%, 24px 24px;
+  background-position: 0% 0%, 100% 0%, 80% 100%, 0 0;
+  animation: ssAuroraDrift 42s ease-in-out infinite alternate;
+}
+
+/* Blob dekoratif lembut di belakang konten */
+.stApp::before,
+.stApp::after {
+  content: "";
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(72px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+}
+
+.stApp::before {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.55), transparent 70%);
+  animation: ssBlobFloat 34s ease-in-out infinite alternate;
+}
+
+.stApp::after {
+  width: 380px;
+  height: 380px;
+  bottom: -110px;
+  right: -90px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.5), transparent 70%);
+  animation: ssBlobFloat 38s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes ssAuroraDrift {
+  0% { background-position: 0% 0%, 100% 0%, 80% 100%, 0 0; }
+  50% { background-position: 20% 12%, 82% 18%, 65% 88%, 0 0; }
+  100% { background-position: 8% 22%, 94% 6%, 88% 76%, 0 0; }
+}
+
+@keyframes ssBlobFloat {
+  0% { transform: translate(0px, 0px) scale(1); }
+  100% { transform: translate(28px, 18px) scale(1.06); }
+}
+
+@keyframes ssFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pastikan konten berada di atas dekorasi */
+[data-testid="stAppViewContainer"] > .main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sidebar kaca */
+[data-testid="stSidebar"] {
+  background: color-mix(in srgb, var(--secondary-background-color, rgba(15, 23, 42, 0.85)) 82%, transparent) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 12%, transparent);
+}
+
+/* Kartu Glassmorphism (container border=True, metric, form, expander) */
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stMetric"],
+[data-testid="stForm"],
+div[data-testid="stExpander"] {
+  background: rgba(148, 163, 184, 0.06);
+  background: color-mix(in srgb, var(--secondary-background-color, #1E293B) 76%, transparent) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 13%, transparent) !important;
+  border-radius: var(--ss-radius-lg) !important;
+  box-shadow: var(--ss-shadow-soft);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  animation: ssFadeSlideUp 0.38s ease-out both;
+}
+
+[data-testid="stMetric"] {
+  padding: 16px 18px !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover,
+[data-testid="stMetric"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ss-shadow-hover);
+  border-color: rgba(20, 184, 166, 0.34) !important;
+}
+
+/* Label & angka KPI */
+[data-testid="stMetricLabel"] {
+  text-transform: uppercase;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.06em;
+  font-weight: 600 !important;
+  opacity: 0.78;
+}
+
+[data-testid="stMetricValue"] {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem) !important;
+}
+
+/* Hero Card */
+.ss-hero-card {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.20), transparent 52%),
+    radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.22), transparent 54%),
+    color-mix(in srgb, var(--secondary-background-color, #1E293B) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 15%, transparent);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+  margin-bottom: 1rem;
+  animation: ssFadeSlideUp 0.4s ease-out both;
+}
+
+.ss-page-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.15;
+  margin: 0 0 0.35rem 0;
+  letter-spacing: -0.025em;
+}
+
+.ss-gradient-text {
+  background: var(--ss-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ss-page-subtitle {
+  font-size: 1rem;
+  opacity: 0.82;
+  margin: 0 0 1rem 0;
+}
+
+.ss-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ss-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(20, 184, 166, 0.30);
+  color: inherit;
+}
+
+/* Badge Status Glukosa / BMI / Risiko */
+.ss-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 2px 0 8px 0;
+}
+
+.ss-badge-low {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.38);
+  color: #16A34A;
+}
+
+.ss-badge-medium {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #D97706;
+}
+
+.ss-badge-high {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #DC2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ss-badge-low { color: #4ADE80; }
+  .ss-badge-medium { color: #FBBF24; }
+  .ss-badge-high { color: #F87171; }
+}
+
+/* Tombol utama & sekunder */
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"],
+.stFormSubmitButton > button[data-testid="stBaseButton-primary"] {
+  background: var(--ss-gradient) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  padding: 0.55rem 1.35rem !important;
+  box-shadow: 0 6px 18px rgba(20, 184, 166, 0.28) !important;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primary"]:hover,
+.stButton > button[data-testid="stBaseButton-primary"]:hover,
+.stFormSubmitButton > button[data-testid="stBaseButton-primary"]:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.34) !important;
+}
+
+.stButton > button[kind="secondary"],
+.stButton > button[data-testid="stBaseButton-secondary"] {
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 22%, transparent) !important;
+  background: color-mix(in srgb, var(--secondary-background-color, #1E293B) 65%, transparent) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease !important;
+}
+
+.stButton > button[kind="secondary"]:hover,
+.stButton > button[data-testid="stBaseButton-secondary"]:hover {
+  border-color: var(--ss-teal) !important;
+  transform: translateY(-1px);
+}
+
+/* Empty state cantik sebelum prediksi */
+.ss-empty-state {
+  text-align: center;
+  padding: 42px 24px;
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--text-color, #94A3B8) 26%, transparent);
+  background: color-mix(in srgb, var(--secondary-background-color, #1E293B) 45%, transparent);
+}
+
+.ss-empty-icon {
+  font-size: 2.8rem;
+  opacity: 0.55;
+  margin-bottom: 10px;
+}
+
+/* Animasi SVG hero */
+.ss-hero-svg {
+  animation: ssHeroFloat 6s ease-in-out infinite alternate;
+}
+
+@keyframes ssHeroFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-8px); }
+}
+
+/* Floating Action Button Chatbot (semua halaman) */
+.st-key-chat_fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  width: auto !important;
+}
+
+.st-key-chat_fab [data-testid="stPopover"] > button {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 999px !important;
+  background: var(--ss-gradient) !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 10px 28px rgba(20, 184, 166, 0.36) !important;
+  font-size: 1.35rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.st-key-chat_fab [data-testid="stPopover"] > button:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 14px 34px rgba(99, 102, 241, 0.45) !important;
+}
+
+/* Sembunyikan panah chevron kecil di tombol FAB agar ikon bulat rapi */
+.st-key-chat_fab [data-testid="stPopover"] > button svg[data-testid="stIconMaterial"],
+.st-key-chat_fab [data-testid="stPopover"] > button > div:nth-child(2) {
+  display: none !important;
+}
+
+/* Styling panel popover chatbot */
+div[data-testid="stPopoverBody"] {
+  width: min(390px, calc(100vw - 28px)) !important;
+  max-height: 76vh !important;
+  border-radius: 20px !important;
+  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 18%, transparent) !important;
+  background: color-mix(in srgb, var(--background-color, #0F172A) 92%, transparent) !important;
+  backdrop-filter: blur(18px) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Header chatbot */
+.ss-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 14%, transparent);
+}
+
+.ss-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22C55E;
+  margin-right: 5px;
+}
+
+/* Footer aplikasi */
+.ss-footer {
+  margin-top: 2.5rem;
+  padding: 16px 12px 24px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 14%, transparent);
+  text-align: center;
+  font-size: 0.82rem;
+  opacity: 0.78;
+}
+
+/* Scrollbar tipis */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 184, 166, 0.55);
+}
+
+/* Responsivitas mobile */
+@media (max-width: 768px) {
+  .ss-hero-card {
+    padding: 20px 18px;
+  }
+  .st-key-chat_fab {
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+/* Hormati prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .stApp,
+  .stApp::before,
+  .stApp::after,
+  .ss-hero-svg,
+  [data-testid="stVerticalBlockBorderWrapper"],
+  [data-testid="stMetric"],
+  [data-testid="stForm"],
+  .ss-hero-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
