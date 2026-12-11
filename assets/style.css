@@ -33,13 +33,11 @@ h1, h2, h3, .ss-heading {
 
 /* Latar Aurora Mesh + Tekstur Titik Halus (adaptif terang & gelap) */
 .stApp {
-  position: relative;
-  overflow-x: hidden;
   background-image:
     radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
     radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.15) 0%, transparent 44%),
     radial-gradient(circle at 75% 86%, rgba(236, 72, 153, 0.07) 0%, transparent 40%),
-    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px);
   background-size: 140% 140%, 140% 140%, 140% 140%, 24px 24px;
   background-position: 0% 0%, 100% 0%, 80% 100%, 0 0;
   animation: ssAuroraDrift 42s ease-in-out infinite alternate;
@@ -98,29 +96,28 @@ h1, h2, h3, .ss-heading {
 }
 
 /* Pastikan konten berada di atas dekorasi */
-[data-testid="stAppViewContainer"] > .main {
+[data-testid="stAppViewContainer"] [data-testid="stMain"] {
   position: relative;
   z-index: 1;
 }
 
 /* Sidebar kaca */
 [data-testid="stSidebar"] {
-  background: color-mix(in srgb, var(--secondary-background-color, rgba(15, 23, 42, 0.85)) 82%, transparent) !important;
+  background: rgba(148, 163, 184, 0.08) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-right: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 12%, transparent);
+  border-right: 1px solid rgba(148, 163, 184, 0.20);
 }
 
-/* Kartu Glassmorphism (container border=True, metric, form, expander) */
+/* Kartu Glassmorphism (adaptif otomatis di tema terang maupun gelap Streamlit) */
 [data-testid="stVerticalBlockBorderWrapper"],
 [data-testid="stMetric"],
 [data-testid="stForm"],
 div[data-testid="stExpander"] {
-  background: rgba(148, 163, 184, 0.06);
-  background: color-mix(in srgb, var(--secondary-background-color, #1E293B) 76%, transparent) !important;
+  background: rgba(148, 163, 184, 0.08) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 13%, transparent) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
   border-radius: var(--ss-radius-lg) !important;
   box-shadow: var(--ss-shadow-soft);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
@@ -150,23 +147,23 @@ div[data-testid="stExpander"] {
 [data-testid="stMetricValue"] {
   font-family: 'Plus Jakarta Sans', sans-serif !important;
   font-weight: 800 !important;
-  font-size: clamp(1.45rem, 2.2vw, 1.95rem) !important;
+  font-size: clamp(1.2rem, 1.55vw, 1.5rem) !important;
 }
 
-/* Hero Card */
+/* Hero Card (adaptif terang & gelap) */
 .ss-hero-card {
   position: relative;
   overflow: hidden;
   padding: 28px 30px;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.20), transparent 52%),
-    radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.22), transparent 54%),
-    color-mix(in srgb, var(--secondary-background-color, #1E293B) 82%, transparent);
+    radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.18), transparent 52%),
+    radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.20), transparent 54%),
+    rgba(148, 163, 184, 0.10);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 15%, transparent);
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
   margin-bottom: 1rem;
   animation: ssFadeSlideUp 0.4s ease-out both;
 }
@@ -276,14 +273,16 @@ div[data-testid="stExpander"] {
 .stButton > button[kind="secondary"],
 .stButton > button[data-testid="stBaseButton-secondary"] {
   border-radius: 999px !important;
-  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 22%, transparent) !important;
-  background: color-mix(in srgb, var(--secondary-background-color, #1E293B) 65%, transparent) !important;
-  transition: transform 0.2s ease, border-color 0.2s ease !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: inherit !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
 }
 
 .stButton > button[kind="secondary"]:hover,
 .stButton > button[data-testid="stBaseButton-secondary"]:hover {
   border-color: var(--ss-teal) !important;
+  background: rgba(20, 184, 166, 0.12) !important;
   transform: translateY(-1px);
 }
 
@@ -312,24 +311,25 @@ div[data-testid="stExpander"] {
   100% { transform: translateY(-8px); }
 }
 
-/* Floating Action Button Chatbot (semua halaman) */
+/* Floating Action Button Chatbot (di atas badge Manage app Streamlit Cloud) */
 .st-key-chat_fab {
   position: fixed;
-  bottom: 24px;
+  bottom: 56px;
   right: 24px;
   z-index: 999;
   width: auto !important;
 }
 
-.st-key-chat_fab [data-testid="stPopover"] > button {
-  width: 58px !important;
-  height: 58px !important;
+.st-key-chat_fab button {
+  width: 56px !important;
+  height: 56px !important;
+  min-height: 56px !important;
   border-radius: 999px !important;
   background: var(--ss-gradient) !important;
   color: #FFFFFF !important;
-  border: 2px solid rgba(255, 255, 255, 0.28) !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
   box-shadow: 0 10px 28px rgba(20, 184, 166, 0.36) !important;
-  font-size: 1.35rem !important;
+  font-size: 1.3rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -337,15 +337,14 @@ div[data-testid="stExpander"] {
   transition: transform 0.22s ease, box-shadow 0.22s ease !important;
 }
 
-.st-key-chat_fab [data-testid="stPopover"] > button:hover {
+.st-key-chat_fab button:hover {
   transform: translateY(-3px) scale(1.04);
   box-shadow: 0 14px 34px rgba(99, 102, 241, 0.45) !important;
 }
 
-/* Sembunyikan panah chevron kecil di tombol FAB agar ikon bulat rapi */
-.st-key-chat_fab [data-testid="stPopover"] > button svg[data-testid="stIconMaterial"],
-.st-key-chat_fab [data-testid="stPopover"] > button > div:nth-child(2) {
-  display: none !important;
+.st-key-chat_fab button svg {
+  color: #FFFFFF !important;
+  fill: currentColor !important;
 }
 
 /* Styling panel popover chatbot */
@@ -353,10 +352,9 @@ div[data-testid="stPopoverBody"] {
   width: min(390px, calc(100vw - 28px)) !important;
   max-height: 76vh !important;
   border-radius: 20px !important;
-  border: 1px solid color-mix(in srgb, var(--text-color, #94A3B8) 18%, transparent) !important;
-  background: color-mix(in srgb, var(--background-color, #0F172A) 92%, transparent) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
   backdrop-filter: blur(18px) !important;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
 }
 
 /* Header chatbot */
