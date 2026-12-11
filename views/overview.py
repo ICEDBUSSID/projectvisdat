@@ -79,14 +79,17 @@ def render() -> None:
             <div class="ss-hero-wrapper">
                 {bg_img_html}
                 <div class="ss-hero-content">
-                    <div class="ss-hero-badge">🩺 PREDIKSI RISIKO STROKE</div>
+                    <div class="ss-hero-badge"><span class="ss-dot-green"></span> CYBER BIO PULSE · PREDIKSI RISIKO STROKE</div>
                     <h1 class="ss-hero-title">Kenali risiko strokemu sejak dini.</h1>
                     <p class="ss-hero-subtitle">
                         Pahami faktor risiko dari rekam medis dan gaya hidup dengan bantuan tiga
                         model machine learning: KNN, Random Forest, dan XGBoost.
                     </p>
-                    <svg width="190" height="32" viewBox="0 0 190 32" fill="none" style="margin-top:6px; opacity:0.88;">
-                        <path class="ss-ecg-line" d="M2 18H44L54 6L64 26L74 12L82 18H188" stroke="#0F9D8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <svg width="240" height="36" viewBox="0 0 240 36" fill="none" style="margin-top:6px; opacity:0.95;">
+                        <path class="ss-ecg-line" d="M2 19H50L62 6L74 30L86 12L96 19H146L156 9L166 27L176 14L184 19H236" stroke="#06B6D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle class="ss-bio-node" cx="74" cy="30" r="4" fill="#00E5C3"/>
+                        <circle class="ss-bio-node" cx="156" cy="9" r="4" fill="#6366F1"/>
+                        <circle class="ss-bio-node" cx="234" cy="19" r="4" fill="#14B8A6"/>
                     </svg>
                 </div>
             </div>
