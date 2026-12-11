@@ -83,7 +83,7 @@ def resolve_university_logo(prefer_light: bool = False) -> Optional[Path]:
 
 
 def render_university_logo_block(variant: str = "sidebar") -> None:
-    """Merender blok logo Universitas Teknokrat Indonesia (atau placeholder rapi bila belum ada)."""
+    """Merender logo Universitas Teknokrat Indonesia (hanya gambar logo, tanpa teks/tautan)."""
     prefer_light = variant == "sidebar" or is_dark_mode()
     logo_file = resolve_university_logo(prefer_light=prefer_light)
 
@@ -91,50 +91,30 @@ def render_university_logo_block(variant: str = "sidebar") -> None:
         if logo_file is not None:
             mime = "image/svg+xml" if logo_file.suffix.lower() == ".svg" else "image/png"
             uri = _file_to_data_uri(logo_file, mime=mime)
-            img_html = (
-                f'<img src="{uri}" alt="Logo {INSTITUTION_NAME}" '
-                f'aria-label="Logo {INSTITUTION_NAME}" '
-                f'style="width:38px; height:38px; object-fit:contain; border-radius:8px; background:rgba(255,255,255,0.9); padding:3px;" />'
+            st.markdown(
+                f"""
+                <div class="ss-uni-top-logo">
+                    <img src="{uri}" alt="Logo {INSTITUTION_NAME}" aria-label="Logo {INSTITUTION_NAME}" />
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
         else:
-            img_html = (
-                '<div class="ss-uni-placeholder" aria-label="Placeholder Logo Universitas Teknokrat Indonesia">'
-                'UTI'
-                '</div>'
+            st.markdown(
+                '<div class="ss-uni-placeholder" aria-label="Logo Universitas">UTI</div>',
+                unsafe_allow_html=True,
             )
-
-        st.markdown(
-            f"""
-            <a href="{INSTITUTION_URL}" target="_blank" style="text-decoration:none;">
-                <div class="ss-uni-sidebar-card">
-                    {img_html}
-                    <div>
-                        <div style="font-size:0.78rem; font-weight:700; line-height:1.25; color:#FFFFFF;">
-                            {INSTITUTION_NAME}
-                        </div>
-                        <div style="font-size:0.68rem; opacity:0.78; color:#CBD5E1;">
-                            Logo Universitas
-                        </div>
-                    </div>
-                </div>
-            </a>
-            """,
-            unsafe_allow_html=True,
-        )
         return
 
-    # Varian halaman Tentang (ukuran lebih besar)
+    # Varian halaman Tentang (hanya logo)
     if logo_file is not None:
-        st.image(str(logo_file), width=110, caption=INSTITUTION_NAME)
+        st.image(str(logo_file), width=110)
     else:
         st.markdown(
             f"""
             <div style="border: 1.5px dashed rgba(15, 157, 138, 0.55); border-radius: 16px;
-                        padding: 18px; text-align: center; max-width: 260px;">
-                <div style="font-weight: 700; font-size: 0.92rem;">🏛️ Logo {INSTITUTION_NAME}</div>
-                <div style="font-size: 0.78rem; opacity: 0.78; margin-top: 4px;">
-                    Letakkan file resmi di <code>{INSTITUTION_LOGO_PATH}</code>
-                </div>
+                        padding: 18px; text-align: center; max-width: 220px;">
+                <div style="font-weight: 700; font-size: 0.92rem;">🏛️ Logo</div>
             </div>
             """,
             unsafe_allow_html=True,

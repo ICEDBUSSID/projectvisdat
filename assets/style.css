@@ -71,9 +71,17 @@ h1, h2, h3, h4, .ss-heading {
   color: var(--ss-text);
 }
 
-/* Header transparan agar tombol sidebar mobile tetap berfungsi tanpa bar abu-abu */
+/* Header transparan & padding kontainer utama yang lega dan rapi */
 [data-testid="stHeader"] {
   background: transparent !important;
+}
+
+[data-testid="stMainBlockContainer"],
+.block-container {
+  padding-top: 1.35rem !important;
+  padding-bottom: 2.25rem !important;
+  padding-left: 2rem !important;
+  padding-right: 2rem !important;
 }
 
 #MainMenu, footer {
@@ -144,15 +152,29 @@ h1, h2, h3, h4, .ss-heading {
   text-align: center;
 }
 
-.ss-uni-sidebar-card {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  display: flex;
+/* Logo Universitas di kiri atas sidebar (hanya logo, tanpa teks/tautan) */
+.ss-uni-top-logo {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20);
+  margin-bottom: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ss-uni-top-logo:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 22px rgba(20, 184, 166, 0.28);
+}
+
+.ss-uni-top-logo img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  display: block;
 }
 
 .ss-uni-placeholder {
@@ -205,6 +227,12 @@ h1, h2, h3, h4, .ss-heading {
   font-weight: 600;
   color: var(--ss-text);
   white-space: nowrap;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ss-top-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 157, 138, 0.35);
 }
 
 .ss-dot-green {
@@ -213,6 +241,8 @@ h1, h2, h3, h4, .ss-heading {
   border-radius: 999px;
   background: #22C55E;
   display: inline-block;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  animation: ssPulseDot 2.2s infinite;
 }
 
 /* ======================== KARTU PUTIH & KARTU GELAP ======================== */
@@ -289,6 +319,7 @@ div[data-testid="stExpander"] {
   opacity: 0.92;
   pointer-events: none;
   z-index: 0;
+  animation: ssHeroFloat 8s ease-in-out infinite alternate;
 }
 
 .stApp:has(#ss-dark-flag) .ss-hero-bg-svg {
@@ -427,6 +458,8 @@ div[data-testid="stExpander"] {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #14B8A6 0%, #0F9D8A 100%);
+  transform-origin: left center;
+  animation: ssBarGrow 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ======================== BADGES & TOMBOL ======================== */
@@ -526,6 +559,7 @@ div[data-testid="stExpander"] {
   justify-content: center !important;
   padding: 0 !important;
   transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+  animation: ssFabPulse 3.4s ease-in-out infinite;
 }
 
 .st-key-chat_fab button:hover {
@@ -567,11 +601,37 @@ div[data-testid="stPopoverBody"] {
 }
 
 @keyframes ssFadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ssHeroFloat {
+  from { transform: translateY(0px) scale(1); }
+  to { transform: translateY(-5px) scale(1.012); }
+}
+
+@keyframes ssPulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+@keyframes ssBarGrow {
+  from { transform: scaleX(0); opacity: 0.4; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes ssFabPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.22), 0 12px 28px rgba(6, 42, 51, 0.30); }
+  50% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0.10), 0 14px 32px rgba(6, 42, 51, 0.36); }
+}
+
 @media (max-width: 768px) {
+  [data-testid="stMainBlockContainer"],
+  .block-container {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
   .ss-hero-wrapper { padding: 22px 18px; }
   .ss-topbar-pills { justify-content: flex-start; }
   .st-key-chat_fab { bottom: 48px; right: 16px; }
@@ -581,7 +641,11 @@ div[data-testid="stPopoverBody"] {
   [data-testid="stVerticalBlockBorderWrapper"],
   [data-testid="stMetric"],
   [data-testid="stForm"],
-  .ss-hero-wrapper {
+  .ss-hero-wrapper,
+  .ss-hero-bg-svg,
+  .ss-dot-green,
+  .ss-imp-fill,
+  .st-key-chat_fab button {
     animation: none !important;
     transition: none !important;
   }

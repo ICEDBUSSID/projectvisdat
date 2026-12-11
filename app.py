@@ -52,11 +52,7 @@ if "dark_mode" not in st.session_state:
 # 2. Muat tema & desain UdaraKu-inspired (light/dark via session_state)
 load_global_css()
 
-# 3. Logo di sidebar
-if LOGO_PATH.exists():
-    st.logo(str(LOGO_PATH))
-
-# 4. Pastikan model siap (cached; bila /models kosong akan otomatis melatih sekali)
+# 3. Pastikan model siap (cached; bila /models kosong akan otomatis melatih sekali)
 if not (ROOT_DIR / "models" / "metrics.json").exists():
     with st.spinner("Menyiapkan model Machine Learning untuk pertama kali... Mohon tunggu sebentar."):
         load_models()
@@ -89,8 +85,9 @@ st.session_state["_pages"] = {
     "about": page_about,
 }
 
-# 6. Sidebar kiri gelap: Brand, navigasi, toggle Mode Gelap, kutipan, & Logo Universitas
+# 5. Sidebar kiri gelap: Logo Universitas di kiri atas (hanya logo), brand, navigasi, toggle Mode Gelap & kutipan
 with st.sidebar:
+    render_university_logo_block(variant="sidebar")
     st.markdown(
         f"""
         <div class="ss-sidebar-brand">
@@ -125,8 +122,6 @@ with st.sidebar:
         f'<div class="ss-sidebar-quote">“{SIDEBAR_QUOTE}”</div>',
         unsafe_allow_html=True,
     )
-
-    render_university_logo_block(variant="sidebar")
 
 nav.run()
 
