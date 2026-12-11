@@ -12,9 +12,11 @@ from views.ui_components import (
     COLOR_AMBER,
     COLOR_INDIGO,
     COLOR_NON_STROKE,
+    COLOR_SKY,
     COLOR_STROKE,
     render_footer,
     render_page_header,
+    render_topbar,
     style_plotly_fig,
 )
 
@@ -26,6 +28,7 @@ MODEL_COLORS = {
 
 
 def render() -> None:
+    render_topbar()
     render_page_header(
         "Performa",
         "Model ML",
@@ -107,7 +110,7 @@ def render() -> None:
     # Kurva ROC & Precision-Recall Gabungan
     col_roc, col_pr = st.columns(2)
     with col_roc:
-        with st.container(border=True):
+        with st.container(border=True, key="card_dark_roc"):
             st.markdown("#### 📈 ROC Curve Gabungan")
             fig_roc = go.Figure()
             fig_roc.add_trace(
@@ -116,9 +119,10 @@ def render() -> None:
                     y=[0, 1],
                     mode="lines",
                     name="Acak (AUC = 0.50)",
-                    line=dict(dash="dash", color="rgba(148,163,184,0.6)"),
+                    line=dict(dash="dash", color="rgba(226,232,240,0.45)"),
                 )
             )
+            roc_dark_colors = {"knn": COLOR_AMBER, "rf": COLOR_NON_STROKE, "xgb": COLOR_SKY}
             for m_key, cdata in charts.get("roc_curves", {}).items():
                 fig_roc.add_trace(
                     go.Scatter(
@@ -126,11 +130,11 @@ def render() -> None:
                         y=cdata["tpr"],
                         mode="lines",
                         name=f"{models_dict[m_key]['name']} (AUC={cdata['auc']:.3f})",
-                        line=dict(width=2.6, color=MODEL_COLORS.get(m_key, COLOR_INDIGO)),
+                        line=dict(width=2.8, color=roc_dark_colors.get(m_key, COLOR_SKY)),
                     )
                 )
             fig_roc.update_layout(xaxis_title="False Positive Rate", yaxis_title="True Positive Rate")
-            style_plotly_fig(fig_roc, height=360)
+            style_plotly_fig(fig_roc, height=360, force_dark=True)
             st.plotly_chart(fig_roc, width="stretch")
             st.caption("Kurva semakin mendekati sudut kiri atas menandakan pemisahan kelas positif yang lebih baik.")
 
@@ -249,7 +253,7 @@ def render() -> None:
             st.caption("Menunjukkan seberapa sering/berpengaruh tiap fitur dalam pembentukan pohon keputusan.")
 
     with col_shap:
-        with st.container(border=True):
+        with st.container(border=True, key="card_dark_shap"):
             st.markdown("#### 🧠 SHAP Summary Plot (XGBoost)")
             beeswarm = charts.get("shap_summary", {}).get("beeswarm_top10", [])
             fig_shap = go.Figure()
@@ -264,9 +268,9 @@ def render() -> None:
                         name=item["feature"],
                         marker=dict(
                             size=5.5,
-                            opacity=0.72,
+                            opacity=0.78,
                             color=item["norm_feature_values"],
-                            colorscale=[[0, COLOR_NON_STROKE], [0.5, COLOR_INDIGO], [1, COLOR_STROKE]],
+                            colorscale=[[0, COLOR_NON_STROKE], [0.5, COLOR_SKY], [1, COLOR_STROKE]],
                             showscale=(idx == 0),
                             colorbar=dict(title="Nilai Fitur", thickness=10) if idx == 0 else None,
                         ),
@@ -281,7 +285,7 @@ def render() -> None:
                     ticktext=[item["feature"] for item in reversed(beeswarm)],
                 ),
             )
-            style_plotly_fig(fig_shap, height=380, show_legend=False)
+            style_plotly_fig(fig_shap, height=380, show_legend=False, force_dark=True)
             st.plotly_chart(fig_shap, width="stretch")
             st.caption(
                 "Titik ke kanan mendorong risiko naik; warna merah menandakan nilai fitur tinggi (mis. usia lanjut / glukosa tinggi)."

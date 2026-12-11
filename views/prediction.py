@@ -25,6 +25,7 @@ from views.ui_components import (
     render_footer,
     render_page_header,
     render_risk_badge_html,
+    render_topbar,
     style_plotly_fig,
     switch_to_page,
 )
@@ -89,6 +90,7 @@ def _render_badge_line(label: str, level: str, icon: str) -> None:
 
 def render() -> None:
     _init_form_state()
+    render_topbar()
 
     render_page_header(
         "Prediksi",

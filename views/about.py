@@ -1,4 +1,4 @@
-"""Halaman Tentang — Metodologi, judul lengkap penelitian, keterbatasan, dan info versi online."""
+"""Halaman Tentang & Sumber Data — Metodologi, institusi, logo Universitas Teknokrat Indonesia."""
 
 from __future__ import annotations
 
@@ -8,31 +8,51 @@ from config.brand import (
     BRAND_NAME,
     DEPLOYMENT_MODE_LABEL,
     GITHUB_REPO_URL,
+    INSTITUTION_NAME,
+    INSTITUTION_URL,
     PUBLIC_APP_URL,
     RESEARCH_TITLE,
+    RESEARCHER_NAME,
+    SUPERVISOR_NAME,
 )
 from src.evaluate import get_model_metrics
-from views.ui_components import render_footer, render_page_header
+from views.ui_components import (
+    render_footer,
+    render_page_header,
+    render_topbar,
+    render_university_logo_block,
+)
 
 
 def render() -> None:
+    render_topbar()
     render_page_header(
-        "Tentang",
-        BRAND_NAME,
-        "Metodologi ilmiah, sumber data, keterbatasan model, dan informasi versi website publik.",
+        "Tentang &",
+        "Sumber Data",
+        "Metodologi ilmiah, institusi penelitian, keterbatasan model, dan informasi website publik.",
     )
 
     metrics = get_model_metrics()
     split_info = metrics.get("split_info", {})
 
-    with st.container(border=True):
-        st.markdown("#### 🎓 Judul Penelitian")
-        st.markdown(f"**\"{RESEARCH_TITLE}\"**")
-        st.caption(
-            f"Status Deployment: **{DEPLOYMENT_MODE_LABEL}** · "
-            f"Tautan Publik Target: [{PUBLIC_APP_URL}]({PUBLIC_APP_URL}) · "
-            f"Repository GitHub: [{GITHUB_REPO_URL}]({GITHUB_REPO_URL})"
-        )
+    # Kartu Identitas Penelitian & Logo Universitas Teknokrat Indonesia
+    with st.container(border=True, key="card_about_uni"):
+        c_logo, c_info = st.columns([0.85, 2.3], vertical_alignment="center")
+        with c_logo:
+            render_university_logo_block(variant="about")
+        with c_info:
+            st.markdown(f"#### 🏛️ {INSTITUTION_NAME}")
+            st.markdown(f"**Judul Penelitian:** \"{RESEARCH_TITLE}\"")
+            st.markdown(
+                f"- **Peneliti:** {RESEARCHER_NAME}\n"
+                f"- **Pembimbing:** {SUPERVISOR_NAME}\n"
+                f"- **Situs Institusi:** [{INSTITUTION_URL}]({INSTITUTION_URL})"
+            )
+            st.caption(
+                f"Status Deployment: **{DEPLOYMENT_MODE_LABEL}** · "
+                f"Tautan Publik: [{PUBLIC_APP_URL}]({PUBLIC_APP_URL}) · "
+                f"GitHub: [{GITHUB_REPO_URL}]({GITHUB_REPO_URL})"
+            )
 
     c1, c2 = st.columns(2)
     with c1:
@@ -62,9 +82,9 @@ def render() -> None:
     with st.container(border=True):
         st.markdown("#### 📚 Sumber Dataset & Teknologi")
         st.write(
-            "Dataset berasal dari *Stroke Prediction Dataset* (`healthcare-dataset-stroke-data.csv`, 5.110 baris awal x 12 kolom). "
-            "Aplikasi dibangun dalam satu stack **Python + Streamlit + Plotly + scikit-learn + XGBoost + imbalanced-learn + SHAP** "
-            "dan dirancang untuk di-deploy secara online di **Streamlit Community Cloud**."
+            f"Dataset berasal dari *Stroke Prediction Dataset* (`healthcare-dataset-stroke-data.csv`, 5.110 baris awal x 12 kolom). "
+            f"Aplikasi **{BRAND_NAME}** dibangun dalam satu stack **Python + Streamlit + Plotly + scikit-learn + XGBoost + imbalanced-learn + SHAP** "
+            "dan di-deploy sebagai website publik di **Streamlit Community Cloud**."
         )
 
     render_footer()

@@ -14,6 +14,7 @@ from views.ui_components import (
     COLOR_STROKE,
     render_footer,
     render_page_header,
+    render_topbar,
     style_plotly_fig,
 )
 
@@ -29,6 +30,7 @@ CATEGORY_LABELS = {
 
 
 def render() -> None:
+    render_topbar()
     render_page_header(
         "Eksplorasi",
         "Data (EDA)",

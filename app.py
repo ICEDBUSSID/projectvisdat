@@ -12,7 +12,13 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from config.brand import BRAND_NAME, META_DESCRIPTION, TAB_TITLE  # noqa: E402
+from config.brand import (  # noqa: E402
+    BRAND_NAME,
+    META_DESCRIPTION,
+    SIDEBAR_QUOTE,
+    SIDEBAR_TAGLINE,
+    TAB_TITLE,
+)
 from src.predict import load_models  # noqa: E402
 from views import (  # noqa: E402
     about,
@@ -26,6 +32,7 @@ from views.ui_components import (  # noqa: E402
     LOGO_PATH,
     load_global_css,
     render_chat_panel,
+    render_university_logo_block,
 )
 
 # 1. Konfigurasi halaman (harus dipanggil pertama)
@@ -39,10 +46,13 @@ st.set_page_config(
     },
 )
 
-# 2. Muat tema & desain glassmorphism/aurora
+if "dark_mode" not in st.session_state:
+    st.session_state["dark_mode"] = False
+
+# 2. Muat tema & desain UdaraKu-inspired (light/dark via session_state)
 load_global_css()
 
-# 3. Tampilkan logo di sidebar
+# 3. Logo di sidebar
 if LOGO_PATH.exists():
     st.logo(str(LOGO_PATH))
 
@@ -62,13 +72,13 @@ def _wrap_page(page_key: str, render_fn):
     return _runner
 
 
-# 5. Registrasi multi-halaman via st.navigation + st.Page dengan url_path unik
-page_overview = st.Page(_wrap_page("overview", overview.render), title="Overview", icon="🏠", url_path="overview", default=True)
+# 5. Registrasi 6 halaman via st.navigation + st.Page
+page_overview = st.Page(_wrap_page("overview", overview.render), title="Beranda", icon="🏠", url_path="beranda", default=True)
 page_eda = st.Page(_wrap_page("eda", eda.render), title="Eksplorasi Data", icon="📊", url_path="eksplorasi-data")
 page_perf = st.Page(_wrap_page("model_performance", model_performance.render), title="Performa Model", icon="📈", url_path="performa-model")
 page_pred = st.Page(_wrap_page("prediction", prediction.render), title="Prediksi Risiko", icon="🩺", url_path="prediksi-risiko")
-page_asst = st.Page(_wrap_page("assistant", assistant.render), title="Asisten", icon="💬", url_path="asisten")
-page_about = st.Page(_wrap_page("about", about.render), title="Tentang", icon="ℹ️", url_path="tentang")
+page_asst = st.Page(_wrap_page("assistant", assistant.render), title="Tanya Sight · Asisten AI", icon="💬", url_path="tanya-sight")
+page_about = st.Page(_wrap_page("about", about.render), title="Tentang & Sumber Data", icon="ℹ️", url_path="tentang")
 
 st.session_state["_pages"] = {
     "overview": page_overview,
@@ -79,23 +89,49 @@ st.session_state["_pages"] = {
     "about": page_about,
 }
 
-# Pintasan di sidebar (cadangan navigasi cepat ke chatbot)
+# 6. Sidebar kiri gelap: Brand, navigasi, toggle Mode Gelap, kutipan, & Logo Universitas
 with st.sidebar:
-    st.caption("Dashboard Analisis & Prediksi Risiko Stroke")
-    if st.button("💬 Buka Chat Asisten", width="stretch", key="sidebar_chat_shortcut"):
-        st.switch_page(page_asst)
+    st.markdown(
+        f"""
+        <div class="ss-sidebar-brand">
+            <div style="font-size:1.25rem; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; color:#FFFFFF;">
+                {BRAND_NAME}
+            </div>
+            <div style="font-size:0.78rem; color:#94A3B8; margin-top:2px;">
+                {SIDEBAR_TAGLINE}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 nav = st.navigation(
     {
-        "Utama": [page_overview, page_pred],
-        "Analisis & Model": [page_eda, page_perf],
-        "Bantuan & Info": [page_asst, page_about],
+        "Menu Utama": [page_overview, page_eda, page_perf, page_pred],
+        "Asisten & Informasi": [page_asst, page_about],
     }
 )
+
+with st.sidebar:
+    st.markdown('<div class="ss-sidebar-toggle-box">', unsafe_allow_html=True)
+    st.toggle(
+        "☀️ Mode Gelap",
+        key="dark_mode",
+        help="Beralih antara tampilan terang (langit biru lembut) dan mode gelap (deep teal).",
+    )
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown(
+        f'<div class="ss-sidebar-quote">“{SIDEBAR_QUOTE}”</div>',
+        unsafe_allow_html=True,
+    )
+
+    render_university_logo_block(variant="sidebar")
+
 nav.run()
 
-# 6. Tombol chatbot melayang di kanan bawah pada SEMUA halaman (kecuali halaman Asisten penuh)
+# 7. Tombol chatbot melayang bulat di kanan bawah pada semua halaman (kecuali halaman Tanya Sight penuh)
 if st.session_state.get("current_page_key") != "assistant":
     with st.container(key="chat_fab"):
-        with st.popover("💬", help="Buka StrokeSight Assistant"):
+        with st.popover("🩺", help="Tanya Sight — Asisten AI"):
             render_chat_panel(mode="popover")

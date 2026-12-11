@@ -1,7 +1,9 @@
-"""Komponen UI bersama untuk dashboard dan StrokeSight Assistant."""
+"""Komponen UI bersama untuk dashboard StrokeSight dan StrokeSight Assistant."""
 
 from __future__ import annotations
 
+import base64
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -16,31 +18,210 @@ from config.brand import (
     FOOTER_DISCLAIMER,
     FOOTER_PRIMARY,
     GITHUB_REPO_URL,
+    INSTITUTION_LOGO_LIGHT_PATH,
+    INSTITUTION_LOGO_PATH,
+    INSTITUTION_NAME,
+    INSTITUTION_URL,
 )
+from config.fields import FIELDS_CONFIG
+from src.eda_utils import get_summary
+from src.evaluate import get_model_metrics
 
-ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ASSETS_DIR = ROOT_DIR / "assets"
 LOGO_PATH = ASSETS_DIR / "logo.svg"
+HERO_SKY_PATH = ASSETS_DIR / "hero_sky.svg"
 
 # Palet konsisten untuk seluruh visualisasi Plotly
-COLOR_NON_STROKE = "#14B8A6"  # Teal lembut
+COLOR_NON_STROKE = "#14B8A6"  # Teal utama
 COLOR_STROKE = "#F43F5E"      # Rose/merah lembut
 COLOR_INDIGO = "#6366F1"      # Indigo aksen
-COLOR_AMBER = "#F59E0B"       # Kuning lembut
+COLOR_AMBER = "#F5B301"       # Kuning lembut
+COLOR_SKY = "#38BDF8"         # Biru langit bercahaya (kartu gelap)
+
+
+def is_dark_mode() -> bool:
+    """Mengembalikan True bila pengguna mengaktifkan Mode Gelap di sidebar."""
+    return bool(st.session_state.get("dark_mode", False))
 
 
 def load_global_css() -> None:
-    """Memuat CSS global dari assets/style.css sekali per render."""
+    """Memuat CSS global dari assets/style.css serta penanda mode gelap jika aktif."""
     css_path = ASSETS_DIR / "style.css"
     if css_path.exists():
         css_text = css_path.read_text(encoding="utf-8")
         st.markdown(f"<style>{css_text}</style>", unsafe_allow_html=True)
 
+    if is_dark_mode():
+        st.markdown('<div id="ss-dark-flag" style="display:none;"></div>', unsafe_allow_html=True)
+
+
+def _file_to_data_uri(path: Path, mime: str = "image/png") -> Optional[str]:
+    """Mengonversi file gambar lokal ke data URI base64 agar tajam dan portabel."""
+    if not path.exists() or not path.is_file():
+        return None
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def get_hero_svg_data_uri() -> Optional[str]:
+    """Mengembalikan data URI untuk ilustrasi latar hero."""
+    return _file_to_data_uri(HERO_SKY_PATH, mime="image/svg+xml")
+
+
+def resolve_university_logo(prefer_light: bool = False) -> Optional[Path]:
+    """Mengecek keberadaan file logo Universitas Teknokrat Indonesia secara aman."""
+    light_path = ROOT_DIR / INSTITUTION_LOGO_LIGHT_PATH
+    main_path = ROOT_DIR / INSTITUTION_LOGO_PATH
+    if prefer_light and light_path.exists():
+        return light_path
+    if main_path.exists():
+        return main_path
+    if light_path.exists():
+        return light_path
+    return None
+
+
+def render_university_logo_block(variant: str = "sidebar") -> None:
+    """Merender blok logo Universitas Teknokrat Indonesia (atau placeholder rapi bila belum ada)."""
+    prefer_light = variant == "sidebar" or is_dark_mode()
+    logo_file = resolve_university_logo(prefer_light=prefer_light)
+
+    if variant == "sidebar":
+        if logo_file is not None:
+            mime = "image/svg+xml" if logo_file.suffix.lower() == ".svg" else "image/png"
+            uri = _file_to_data_uri(logo_file, mime=mime)
+            img_html = (
+                f'<img src="{uri}" alt="Logo {INSTITUTION_NAME}" '
+                f'aria-label="Logo {INSTITUTION_NAME}" '
+                f'style="width:38px; height:38px; object-fit:contain; border-radius:8px; background:rgba(255,255,255,0.9); padding:3px;" />'
+            )
+        else:
+            img_html = (
+                '<div class="ss-uni-placeholder" aria-label="Placeholder Logo Universitas Teknokrat Indonesia">'
+                'UTI'
+                '</div>'
+            )
+
+        st.markdown(
+            f"""
+            <a href="{INSTITUTION_URL}" target="_blank" style="text-decoration:none;">
+                <div class="ss-uni-sidebar-card">
+                    {img_html}
+                    <div>
+                        <div style="font-size:0.78rem; font-weight:700; line-height:1.25; color:#FFFFFF;">
+                            {INSTITUTION_NAME}
+                        </div>
+                        <div style="font-size:0.68rem; opacity:0.78; color:#CBD5E1;">
+                            Logo Universitas
+                        </div>
+                    </div>
+                </div>
+            </a>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    # Varian halaman Tentang (ukuran lebih besar)
+    if logo_file is not None:
+        st.image(str(logo_file), width=110, caption=INSTITUTION_NAME)
+    else:
+        st.markdown(
+            f"""
+            <div style="border: 1.5px dashed rgba(15, 157, 138, 0.55); border-radius: 16px;
+                        padding: 18px; text-align: center; max-width: 260px;">
+                <div style="font-weight: 700; font-size: 0.92rem;">🏛️ Logo {INSTITUTION_NAME}</div>
+                <div style="font-size: 0.78rem; opacity: 0.78; margin-top: 4px;">
+                    Letakkan file resmi di <code>{INSTITUTION_LOGO_PATH}</code>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+def render_topbar() -> None:
+    """Merender top bar konsisten (kolom pencarian fungsional + pill status, dataset, notifikasi, WIB)."""
+    metrics = get_model_metrics()
+    summary = get_summary()
+    best = metrics.get("best_model", {})
+    best_name = str(best.get("name", "XGBoost")).replace("K-Nearest Neighbors (KNN)", "KNN")
+    best_auc = float(best.get("roc_auc", 0.0))
+
+    # Waktu WIB (UTC+7)
+    wib_now = datetime.now(timezone(timedelta(hours=7)))
+    hari_map = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+    bulan_map = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+    tgl_str = f"{hari_map[wib_now.weekday()]}, {wib_now.day} {bulan_map[wib_now.month]} · {wib_now.strftime('%H:%M')} WIB"
+
+    page_key = st.session_state.get("current_page_key", "overview")
+    with st.container(key="topbar"):
+        c_search, c_pills, c_bell = st.columns([1.15, 2.55, 0.38], vertical_alignment="center")
+        with c_search:
+            query = st.text_input(
+                "Cari",
+                placeholder="🔍 Cari halaman, fitur, atau istilah…",
+                label_visibility="collapsed",
+                key=f"topbar_search_{page_key}",
+            )
+        with c_pills:
+            st.markdown(
+                f"""
+                <div class="ss-topbar-pills">
+                    <span class="ss-top-pill"><span class="ss-dot-green"></span>Model aktif: {best_name} · AUC {best_auc:.2f}</span>
+                    <span class="ss-top-pill">🗄️ {summary['total_patients']:,} pasien</span>
+                    <span class="ss-top-pill">📅 {tgl_str}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with c_bell:
+            with st.popover("🔔 2", help="Notifikasi & pengingat"):
+                st.markdown("**🔔 Pemberitahuan StrokeSight**")
+                st.info("⚕️ **Disclaimer:** Hasil prediksi bersifat edukasi & penelitian, bukan diagnosis medis.")
+                st.caption(f"Model terbaik saat ini: **{best.get('name', 'XGBoost')}** (ROC-AUC {best_auc:.4f}).")
+
+        # Hasil pencarian cepat interaktif
+        q_clean = (query or "").strip().lower()
+        if q_clean:
+            pages_reg = st.session_state.get("_pages", {})
+            search_targets = [
+                ("overview", "Beranda — Ringkasan, gauge risiko, ROC, tren & faktor pengaruh", ["beranda", "home", "overview", "ringkasan"]),
+                ("eda", "Eksplorasi Data — Grafik distribusi, kategori & heatmap korelasi", ["eda", "eksplorasi", "grafik", "distribusi", "korelasi", "data"]),
+                ("model_performance", "Performa Model — ROC-AUC, PR-AUC, Confusion Matrix, SHAP", ["performa", "model", "roc", "auc", "shap", "smote", "knn", "random forest", "xgboost", "kalibrasi"]),
+                ("prediction", "Prediksi Risiko — Form 10 field rekam medis & gaya hidup", ["prediksi", "form", "hitung", "risiko", "kalkulator"]),
+                ("assistant", "Tanya Sight (Asisten AI) — Tanya hasil, what-if & edukasi stroke", ["asisten", "chat", "tanya", "sight", "what-if", "chatbot"]),
+                ("about", "Tentang & Sumber Data — Metodologi, keterbatasan & institusi", ["tentang", "metodologi", "sumber", "teknokrat", "penelitian"]),
+            ]
+            matched_pages = [
+                (pk, desc)
+                for pk, desc, kws in search_targets
+                if q_clean in desc.lower() or any(q_clean in kw or kw in q_clean for kw in kws)
+            ]
+            matched_fields = [
+                (fk, fc)
+                for fk, fc in FIELDS_CONFIG.items()
+                if q_clean in fk.lower() or q_clean in fc["label"].lower() or q_clean in fc["help"].lower()
+            ]
+            with st.container(border=True):
+                st.markdown(f"**Hasil pencarian untuk `{query}`:**")
+                if matched_pages:
+                    for pk, desc in matched_pages[:3]:
+                        if pk in pages_reg:
+                            st.page_link(pages_reg[pk], label=desc, icon="➡️")
+                if matched_fields:
+                    for fk, fc in matched_fields[:3]:
+                        st.markdown(f"- **{fc['icon']} {fc['label']}** (`{fk}`): {fc['criteria']}")
+                if not matched_pages and not matched_fields:
+                    st.caption("Tidak ada pintasan yang cocok. Coba kata kunci seperti `glukosa`, `ROC`, `SHAP`, `prediksi`, atau `asisten`.")
+
 
 def render_page_header(title_plain: str, title_highlight: str, subtitle: str) -> None:
-    """Merender H1 responsif dengan aksen gradient dan subjudul satu kalimat."""
+    """Merender H1 responsif dan subjudul satu kalimat."""
     st.markdown(
         f"""
-        <div style="margin-bottom: 1.1rem;">
+        <div style="margin: 0.2rem 0 0.9rem 0;">
             <h1 class="ss-page-title">
                 {title_plain} <span class="ss-gradient-text">{title_highlight}</span>
             </h1>
@@ -65,17 +246,27 @@ def render_risk_badge_html(risk_level: str, risk_percent: Optional[float] = None
     return f'<span class="ss-badge {cls}">{icon} Risiko {risk_level}{pct_txt}</span>'
 
 
-def style_plotly_fig(fig: go.Figure, height: int = 380, show_legend: bool = True) -> go.Figure:
-    """Menyelaraskan tampilan chart Plotly dengan tema kaca terang/gelap."""
+def style_plotly_fig(
+    fig: go.Figure,
+    height: int = 380,
+    show_legend: bool = True,
+    force_dark: bool = False,
+) -> go.Figure:
+    """Menyelaraskan tampilan chart Plotly dengan Mode Terang / Mode Gelap."""
+    dark = force_dark or is_dark_mode()
+    font_color = "#F1F5F9" if dark else "#0F172A"
+    grid_color = "rgba(148, 163, 184, 0.16)" if dark else "rgba(15, 23, 42, 0.08)"
+
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", size=12),
+        font=dict(family="Inter, sans-serif", size=12, color=font_color),
         height=height,
-        margin=dict(l=16, r=16, t=36, b=16),
+        margin=dict(l=14, r=14, t=34, b=14),
         showlegend=show_legend,
         legend=dict(
             bgcolor="rgba(0,0,0,0)",
+            font=dict(color=font_color),
             orientation="h",
             yanchor="bottom",
             y=1.02,
@@ -84,24 +275,18 @@ def style_plotly_fig(fig: go.Figure, height: int = 380, show_legend: bool = True
         ),
         hoverlabel=dict(font_family="Inter, sans-serif", font_size=12),
     )
-    fig.update_xaxes(
-        gridcolor="rgba(148, 163, 184, 0.14)",
-        zerolinecolor="rgba(148, 163, 184, 0.2)",
-    )
-    fig.update_yaxes(
-        gridcolor="rgba(148, 163, 184, 0.14)",
-        zerolinecolor="rgba(148, 163, 184, 0.2)",
-    )
+    fig.update_xaxes(gridcolor=grid_color, zerolinecolor=grid_color, tickfont=dict(color=font_color))
+    fig.update_yaxes(gridcolor=grid_color, zerolinecolor=grid_color, tickfont=dict(color=font_color))
     return fig
 
 
 def render_footer() -> None:
-    """Merender footer ringkas pada setiap halaman."""
+    """Merender footer ringkas dengan kredit Universitas Teknokrat Indonesia."""
     st.markdown(
         f"""
         <div class="ss-footer">
             <div><strong>{FOOTER_PRIMARY}</strong> · {DEPLOYMENT_MODE_LABEL} ·
-            <a href="{GITHUB_REPO_URL}" target="_blank" style="color: #14B8A6; text-decoration: none;">Repository GitHub</a></div>
+            <a href="{GITHUB_REPO_URL}" target="_blank" style="color: #0F9D8A; text-decoration: none; font-weight: 600;">Repository GitHub</a></div>
             <div style="margin-top: 4px; font-size: 0.78rem;">{FOOTER_DISCLAIMER}</div>
         </div>
         """,
@@ -205,7 +390,7 @@ def _render_chat_widgets(widgets: List[Dict[str, Any]], key_prefix: str) -> None
                         go.Bar(
                             x=df_g["category"],
                             y=df_g["stroke_rate_pct"],
-                            marker_color=COLOR_INDIGO,
+                            marker_color=COLOR_NON_STROKE,
                             text=[f"{v:.1f}%" for v in df_g["stroke_rate_pct"]],
                             textposition="auto",
                         )
@@ -255,23 +440,20 @@ def init_chat_state() -> None:
 
 
 def render_chat_panel(mode: str = "popover") -> None:
-    """Merender panel chat StrokeSight Assistant (dipakai oleh FAB melayang & halaman Asisten)."""
+    """Merender panel chat Tanya Sight / StrokeSight Assistant."""
     init_chat_state()
     page_key = st.session_state.get("current_page_key", "overview")
     llm_ready = is_llm_configured()
     status_label = "Online" if llm_ready else "Online · Mode FAQ"
 
-    # Header panel chat
     col_h1, col_h2 = st.columns([4, 1.3])
     with col_h1:
         st.markdown(
             f"""
-            <div class="ss-chat-header" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
-                <div>
-                    <div style="font-weight: 700; font-size: 0.98rem;">🧠 {BRAND_NAME} Assistant</div>
-                    <div style="font-size: 0.75rem; opacity: 0.8;">
-                        <span class="ss-status-dot"></span>{status_label}
-                    </div>
+            <div>
+                <div style="font-weight: 700; font-size: 0.98rem;">🧠 Tanya Sight · {BRAND_NAME}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    <span class="ss-dot-green" style="margin-right:5px;"></span>{status_label}
                 </div>
             </div>
             """,
@@ -285,13 +467,12 @@ def render_chat_panel(mode: str = "popover") -> None:
 
     st.divider()
 
-    # Kontainer riwayat pesan
-    msg_container = st.container(height=360 if mode == "popover" else 470, border=False)
+    msg_container = st.container(height=340 if mode == "popover" else 460, border=False)
     with msg_container:
         if not st.session_state["chat_history"]:
             with st.chat_message("assistant", avatar="🩺"):
                 st.markdown(
-                    "Halo! Saya **StrokeSight Assistant**. Saya siap membantu menjelaskan hasil "
+                    "Halo! Saya **Tanya Sight** (*StrokeSight Assistant*). Saya siap membantu menjelaskan hasil "
                     "prediksi risiko, simulasi *what-if*, mengisi formulir, serta menjawab pertanyaan "
                     "tentang dataset dan model **KNN · Random Forest · XGBoost**."
                 )
@@ -320,7 +501,6 @@ def render_chat_panel(mode: str = "popover") -> None:
                     with st.popover("📋 Salin", width="content"):
                         st.code(msg["content"], language="markdown")
 
-    # Chip saran kontekstual
     chips = _get_contextual_chips(page_key)
     st.caption("💡 Saran cepat:")
     chip_cols = st.columns(2)
@@ -333,7 +513,6 @@ def render_chat_panel(mode: str = "popover") -> None:
             ):
                 st.session_state["chat_pending_prompt"] = chip_text
 
-    # Input pesan pengguna
     user_input = st.chat_input(
         "Tanyakan hasil risiko, simulasi, data, atau isi form...",
         key=f"chat_input_{mode}",
