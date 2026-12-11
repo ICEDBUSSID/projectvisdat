@@ -85,6 +85,9 @@ def render() -> None:
                         Pahami faktor risiko dari rekam medis dan gaya hidup dengan bantuan tiga
                         model machine learning: KNN, Random Forest, dan XGBoost.
                     </p>
+                    <svg width="190" height="32" viewBox="0 0 190 32" fill="none" style="margin-top:6px; opacity:0.88;">
+                        <path class="ss-ecg-line" d="M2 18H44L54 6L64 26L74 12L82 18H188" stroke="#0F9D8A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </div>
             </div>
             """,

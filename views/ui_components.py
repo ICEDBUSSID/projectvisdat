@@ -82,18 +82,18 @@ def resolve_university_logo(prefer_light: bool = False) -> Optional[Path]:
     return None
 
 
-def render_university_logo_block(variant: str = "sidebar") -> None:
+def render_university_logo_block(variant: str = "topbar") -> None:
     """Merender logo Universitas Teknokrat Indonesia (hanya gambar logo, tanpa teks/tautan)."""
-    prefer_light = variant == "sidebar" or is_dark_mode()
+    prefer_light = is_dark_mode()
     logo_file = resolve_university_logo(prefer_light=prefer_light)
 
-    if variant == "sidebar":
+    if variant in {"topbar", "sidebar"}:
         if logo_file is not None:
             mime = "image/svg+xml" if logo_file.suffix.lower() == ".svg" else "image/png"
             uri = _file_to_data_uri(logo_file, mime=mime)
             st.markdown(
                 f"""
-                <div class="ss-uni-top-logo">
+                <div class="ss-uni-corner-logo">
                     <img src="{uri}" alt="Logo {INSTITUTION_NAME}" aria-label="Logo {INSTITUTION_NAME}" />
                 </div>
                 """,
@@ -111,7 +111,7 @@ def render_university_logo_block(variant: str = "sidebar") -> None:
         st.image(str(logo_file), width=110)
     else:
         st.markdown(
-            f"""
+            """
             <div style="border: 1.5px dashed rgba(15, 157, 138, 0.55); border-radius: 16px;
                         padding: 18px; text-align: center; max-width: 220px;">
                 <div style="font-weight: 700; font-size: 0.92rem;">🏛️ Logo</div>
@@ -137,7 +137,9 @@ def render_topbar() -> None:
 
     page_key = st.session_state.get("current_page_key", "overview")
     with st.container(key="topbar"):
-        c_search, c_pills, c_bell = st.columns([1.15, 2.55, 0.38], vertical_alignment="center")
+        c_search, c_pills, c_bell, c_logo = st.columns(
+            [1.1, 2.35, 0.36, 0.34], vertical_alignment="center"
+        )
         with c_search:
             query = st.text_input(
                 "Cari",
@@ -161,6 +163,8 @@ def render_topbar() -> None:
                 st.markdown("**🔔 Pemberitahuan StrokeSight**")
                 st.info("⚕️ **Disclaimer:** Hasil prediksi bersifat edukasi & penelitian, bukan diagnosis medis.")
                 st.caption(f"Model terbaik saat ini: **{best.get('name', 'XGBoost')}** (ROC-AUC {best_auc:.4f}).")
+        with c_logo:
+            render_university_logo_block(variant="topbar")
 
         # Hasil pencarian cepat interaktif
         q_clean = (query or "").strip().lower()

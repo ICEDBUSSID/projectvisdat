@@ -32,7 +32,6 @@ from views.ui_components import (  # noqa: E402
     LOGO_PATH,
     load_global_css,
     render_chat_panel,
-    render_university_logo_block,
 )
 
 # 1. Konfigurasi halaman (harus dipanggil pertama)
@@ -85,9 +84,8 @@ st.session_state["_pages"] = {
     "about": page_about,
 }
 
-# 5. Sidebar kiri gelap: Logo Universitas di kiri atas (hanya logo), brand, navigasi, toggle Mode Gelap & kutipan
+# 5. Sidebar kiri gelap: brand, navigasi, toggle Mode Gelap & kutipan
 with st.sidebar:
-    render_university_logo_block(variant="sidebar")
     st.markdown(
         f"""
         <div class="ss-sidebar-brand">

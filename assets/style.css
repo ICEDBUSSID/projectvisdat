@@ -53,10 +53,52 @@ h1, h2, h3, h4, .ss-heading {
   letter-spacing: -0.02em;
 }
 
-/* Latar utama (tanpa menimpa position/overflow .stApp agar kontainer Streamlit tidak runtuh) */
+/* Latar utama beranimasi + tekstur titik halus (tanpa menimpa position/overflow .stApp) */
 .stApp {
-  background: var(--ss-bg) !important;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.20) 0%, transparent 42%),
+    radial-gradient(circle at 74% 88%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+    radial-gradient(rgba(15, 157, 138, 0.11) 1.2px, transparent 1.2px),
+    var(--ss-bg) !important;
+  background-size: 150% 150%, 150% 150%, 150% 150%, 26px 26px, 100% 100% !important;
+  background-position: 0% 0%, 100% 0%, 70% 100%, 0 0, 0 0 !important;
+  animation: ssBgDrift 24s ease-in-out infinite alternate;
   color: var(--ss-text) !important;
+}
+
+.stApp::before,
+.stApp::after {
+  content: "";
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+}
+
+.stApp::before {
+  width: 340px;
+  height: 340px;
+  top: -70px;
+  left: 18%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.45), transparent 70%);
+  animation: ssOrbFloat 16s ease-in-out infinite alternate;
+}
+
+.stApp::after {
+  width: 380px;
+  height: 380px;
+  bottom: -90px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42), transparent 70%);
+  animation: ssOrbFloat 20s ease-in-out infinite alternate-reverse;
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stMain"] {
+  position: relative;
+  z-index: 1;
 }
 
 .stApp:has(#ss-dark-flag) p,
@@ -152,29 +194,29 @@ h1, h2, h3, h4, .ss-heading {
   text-align: center;
 }
 
-/* Logo Universitas di kiri atas sidebar (hanya logo, tanpa teks/tautan) */
-.ss-uni-top-logo {
-  display: inline-flex;
+/* Logo Universitas di kanan atas topbar (hanya logo, tanpa teks/tautan) */
+.ss-uni-corner-logo {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 6px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20);
-  margin-bottom: 10px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  justify-content: flex-end;
 }
 
-.ss-uni-top-logo:hover {
-  transform: scale(1.04);
-  box-shadow: 0 8px 22px rgba(20, 184, 166, 0.28);
-}
-
-.ss-uni-top-logo img {
-  width: 52px;
-  height: 52px;
+.ss-uni-corner-logo img {
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  display: block;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 4px;
+  box-shadow: 0 4px 14px rgba(6, 42, 51, 0.12);
+  border: 1px solid rgba(15, 157, 138, 0.22);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  animation: ssLogoFloat 6s ease-in-out infinite alternate;
+}
+
+.ss-uni-corner-logo img:hover {
+  transform: scale(1.08) rotate(-2deg);
+  box-shadow: 0 8px 22px rgba(20, 184, 166, 0.28);
 }
 
 .ss-uni-placeholder {
@@ -454,12 +496,21 @@ div[data-testid="stExpander"] {
   overflow: hidden;
 }
 
+/* Garis ECG beranimasi di hero */
+.ss-ecg-line {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: ssEcgDraw 3.4s ease-in-out infinite;
+}
+
 .ss-imp-fill {
+  position: relative;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #14B8A6 0%, #0F9D8A 100%);
+  background: linear-gradient(90deg, #14B8A6 0%, #0F9D8A 55%, #38BDF8 100%);
+  background-size: 200% 100%;
   transform-origin: left center;
-  animation: ssBarGrow 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ssBarGrow 0.85s cubic-bezier(0.22, 1, 0.36, 1) both, ssBarFlow 3.5s linear infinite;
 }
 
 /* ======================== BADGES & TOMBOL ======================== */
@@ -605,6 +656,33 @@ div[data-testid="stPopoverBody"] {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ssBgDrift {
+  0% { background-position: 0% 0%, 100% 0%, 70% 100%, 0 0, 0 0; }
+  50% { background-position: 22% 14%, 78% 18%, 55% 84%, 0 0, 0 0; }
+  100% { background-position: 8% 24%, 92% 8%, 82% 72%, 0 0, 0 0; }
+}
+
+@keyframes ssOrbFloat {
+  0% { transform: translate(0px, 0px) scale(1); }
+  100% { transform: translate(34px, 22px) scale(1.08); }
+}
+
+@keyframes ssLogoFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-3px); }
+}
+
+@keyframes ssEcgDraw {
+  0% { stroke-dashoffset: 280; opacity: 0.3; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -280; opacity: 0.3; }
+}
+
+@keyframes ssBarFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
 @keyframes ssHeroFloat {
   from { transform: translateY(0px) scale(1); }
   to { transform: translateY(-5px) scale(1.012); }
@@ -622,8 +700,8 @@ div[data-testid="stPopoverBody"] {
 }
 
 @keyframes ssFabPulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.22), 0 12px 28px rgba(6, 42, 51, 0.30); }
-  50% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0.10), 0 14px 32px rgba(6, 42, 51, 0.36); }
+  0%, 100% { transform: translateY(0px); box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.22), 0 12px 28px rgba(6, 42, 51, 0.30); }
+  50% { transform: translateY(-4px); box-shadow: 0 0 0 9px rgba(20, 184, 166, 0.12), 0 16px 34px rgba(6, 42, 51, 0.38); }
 }
 
 @media (max-width: 768px) {
@@ -638,11 +716,16 @@ div[data-testid="stPopoverBody"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stApp,
+  .stApp::before,
+  .stApp::after,
   [data-testid="stVerticalBlockBorderWrapper"],
   [data-testid="stMetric"],
   [data-testid="stForm"],
   .ss-hero-wrapper,
   .ss-hero-bg-svg,
+  .ss-ecg-line,
+  .ss-uni-corner-logo img,
   .ss-dot-green,
   .ss-imp-fill,
   .st-key-chat_fab button {
